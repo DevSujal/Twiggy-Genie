@@ -54,6 +54,31 @@ public class UserEntity {
 	protected UserEntity() {
 	}
 
+	public UserEntity(
+			UUID id,
+			String email,
+			String passwordHash,
+			String tokenHash,
+			String address,
+			String city,
+			String diet,
+			List<String> allergens,
+			BigDecimal defaultBudget,
+			boolean isEvalUser,
+			Instant createdAt) {
+		this.id = id;
+		this.email = email;
+		this.passwordHash = passwordHash;
+		this.tokenHash = tokenHash;
+		this.address = address;
+		this.city = city;
+		this.diet = diet;
+		this.allergens = allergens == null ? new ArrayList<>() : new ArrayList<>(allergens);
+		this.defaultBudget = defaultBudget;
+		this.isEvalUser = isEvalUser;
+		this.createdAt = createdAt == null ? Instant.now() : createdAt;
+	}
+
 	public UUID getId() {
 		return id;
 	}
@@ -70,24 +95,48 @@ public class UserEntity {
 		return tokenHash;
 	}
 
+	public void setTokenHash(String tokenHash) {
+		this.tokenHash = tokenHash;
+	}
+
 	public String getAddress() {
 		return address;
+	}
+
+	public void setAddress(String address) {
+		this.address = address;
 	}
 
 	public String getCity() {
 		return city;
 	}
 
+	public void setCity(String city) {
+		this.city = city;
+	}
+
 	public String getDiet() {
 		return diet;
+	}
+
+	public void setDiet(String diet) {
+		this.diet = diet;
 	}
 
 	public List<String> getAllergens() {
 		return allergens;
 	}
 
+	public void setAllergens(List<String> allergens) {
+		this.allergens = allergens == null ? new ArrayList<>() : new ArrayList<>(allergens);
+	}
+
 	public BigDecimal getDefaultBudget() {
 		return defaultBudget;
+	}
+
+	public void setDefaultBudget(BigDecimal defaultBudget) {
+		this.defaultBudget = defaultBudget;
 	}
 
 	public Boolean getIsEvalUser() {
