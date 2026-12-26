@@ -2,6 +2,8 @@ package com.twiggy.genie.config;
 
 import com.twiggy.genie.auth.AuthExceptions.DuplicateEmailException;
 import com.twiggy.genie.auth.AuthExceptions.InvalidCredentialsException;
+import com.twiggy.genie.order.CommerceExceptions.GuardrailViolationException;
+import com.twiggy.genie.order.CommerceExceptions.ResourceNotFoundException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -36,6 +38,16 @@ public class GlobalExceptionHandler {
 				.map(err -> err.getField() + ": " + err.getDefaultMessage())
 				.collect(Collectors.joining("; "));
 		return build(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", message.isBlank() ? "Invalid request body" : message);
+	}
+
+	@ExceptionHandler(GuardrailViolationException.class)
+	public ResponseEntity<Map<String, Object>> handleGuardrailViolation(GuardrailViolationException ex) {
+		return build(ex.getStatus(), ex.getCode(), ex.getMessage());
+	}
+
+	@ExceptionHandler(ResourceNotFoundException.class)
+	public ResponseEntity<Map<String, Object>> handleNotFound(ResourceNotFoundException ex) {
+		return build(HttpStatus.NOT_FOUND, "NOT_FOUND", ex.getMessage());
 	}
 
 	@ExceptionHandler(ResponseStatusException.class)

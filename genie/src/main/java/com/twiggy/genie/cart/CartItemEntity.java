@@ -51,6 +51,24 @@ public class CartItemEntity {
 	protected CartItemEntity() {
 	}
 
+	public CartItemEntity(
+			UUID id,
+			CartEntity cart,
+			UserEntity user,
+			DishEntity dish,
+			Integer quantity,
+			BigDecimal unitPrice,
+			String notes) {
+		this.id = id;
+		this.cart = cart;
+		this.user = user;
+		this.dish = dish;
+		this.quantity = quantity;
+		this.unitPrice = unitPrice;
+		this.notes = notes;
+		this.createdAt = Instant.now();
+	}
+
 	public UUID getId() {
 		return id;
 	}
@@ -71,12 +89,24 @@ public class CartItemEntity {
 		return quantity;
 	}
 
+	public void setQuantity(Integer quantity) {
+		this.quantity = quantity;
+	}
+
 	public BigDecimal getUnitPrice() {
 		return unitPrice;
 	}
 
+	public void setUnitPrice(BigDecimal unitPrice) {
+		this.unitPrice = unitPrice;
+	}
+
 	public String getNotes() {
 		return notes;
+	}
+
+	public void setNotes(String notes) {
+		this.notes = notes;
 	}
 
 	public Instant getCreatedAt() {

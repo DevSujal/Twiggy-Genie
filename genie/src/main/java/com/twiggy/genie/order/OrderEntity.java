@@ -61,6 +61,28 @@ public class OrderEntity {
 	protected OrderEntity() {
 	}
 
+	public OrderEntity(
+			String id,
+			UserEntity user,
+			RestaurantEntity restaurant,
+			OrderConfirmationEntity confirmation,
+			OrderStatus status,
+			BigDecimal totalAmount,
+			String deliveryAddress,
+			Integer etaMinutes) {
+		this.id = id;
+		this.user = user;
+		this.restaurant = restaurant;
+		this.confirmation = confirmation;
+		this.status = status;
+		this.totalAmount = totalAmount;
+		this.deliveryAddress = deliveryAddress;
+		this.etaMinutes = etaMinutes;
+		Instant now = Instant.now();
+		this.placedAt = now;
+		this.statusUpdatedAt = now;
+	}
+
 	public String getId() {
 		return id;
 	}
@@ -79,6 +101,10 @@ public class OrderEntity {
 
 	public OrderStatus getStatus() {
 		return status;
+	}
+
+	public void setStatus(OrderStatus status) {
+		this.status = status;
 	}
 
 	public BigDecimal getTotalAmount() {
@@ -101,7 +127,15 @@ public class OrderEntity {
 		return statusUpdatedAt;
 	}
 
+	public void setStatusUpdatedAt(Instant statusUpdatedAt) {
+		this.statusUpdatedAt = statusUpdatedAt;
+	}
+
 	public Instant getCancelledAt() {
 		return cancelledAt;
+	}
+
+	public void setCancelledAt(Instant cancelledAt) {
+		this.cancelledAt = cancelledAt;
 	}
 }

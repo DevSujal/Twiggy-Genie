@@ -47,6 +47,22 @@ public class OrderConfirmationEntity {
 	protected OrderConfirmationEntity() {
 	}
 
+	public OrderConfirmationEntity(
+			String id,
+			UserEntity user,
+			String cartSnapshotJson,
+			BigDecimal totalAmount,
+			boolean requiresReconfirmation,
+			Instant expiresAt) {
+		this.id = id;
+		this.user = user;
+		this.cartSnapshotJson = cartSnapshotJson;
+		this.totalAmount = totalAmount;
+		this.requiresReconfirmation = requiresReconfirmation;
+		this.expiresAt = expiresAt;
+		this.createdAt = Instant.now();
+	}
+
 	public String getId() {
 		return id;
 	}
@@ -73,6 +89,10 @@ public class OrderConfirmationEntity {
 
 	public Instant getUsedAt() {
 		return usedAt;
+	}
+
+	public void setUsedAt(Instant usedAt) {
+		this.usedAt = usedAt;
 	}
 
 	public Instant getCreatedAt() {

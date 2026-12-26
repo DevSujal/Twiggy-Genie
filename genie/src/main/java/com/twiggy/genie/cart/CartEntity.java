@@ -38,6 +38,15 @@ public class CartEntity {
 	protected CartEntity() {
 	}
 
+	public CartEntity(UUID id, UserEntity user, RestaurantEntity restaurant) {
+		this.id = id;
+		this.user = user;
+		this.restaurant = restaurant;
+		Instant now = Instant.now();
+		this.createdAt = now;
+		this.updatedAt = now;
+	}
+
 	public UUID getId() {
 		return id;
 	}
@@ -50,11 +59,19 @@ public class CartEntity {
 		return restaurant;
 	}
 
+	public void setRestaurant(RestaurantEntity restaurant) {
+		this.restaurant = restaurant;
+	}
+
 	public Instant getCreatedAt() {
 		return createdAt;
 	}
 
 	public Instant getUpdatedAt() {
 		return updatedAt;
+	}
+
+	public void setUpdatedAt(Instant updatedAt) {
+		this.updatedAt = updatedAt;
 	}
 }

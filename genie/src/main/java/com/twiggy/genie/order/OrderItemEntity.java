@@ -44,6 +44,23 @@ public class OrderItemEntity {
 	protected OrderItemEntity() {
 	}
 
+	public OrderItemEntity(
+			UUID id,
+			OrderEntity order,
+			UserEntity user,
+			DishEntity dish,
+			String dishName,
+			Integer quantity,
+			BigDecimal unitPrice) {
+		this.id = id;
+		this.order = order;
+		this.user = user;
+		this.dish = dish;
+		this.dishName = dishName;
+		this.quantity = quantity;
+		this.unitPrice = unitPrice;
+	}
+
 	public UUID getId() {
 		return id;
 	}
