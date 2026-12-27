@@ -12,6 +12,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -32,6 +34,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/mcp")
 public class McpController {
+
+	private static final Logger log = LoggerFactory.getLogger(McpController.class);
 
 	public static final String MCP_SESSION_HEADER = "Mcp-Session-Id";
 	private static final String DEFAULT_PROTOCOL_VERSION = "2025-03-26";
@@ -251,6 +255,7 @@ public class McpController {
 		map.put("jsonrpc", "2.0");
 		map.put("id", id);
 		map.put("error", err);
+		log.warn("MCP JSON-RPC error [{}]: {}", code, message);
 		return map;
 	}
 

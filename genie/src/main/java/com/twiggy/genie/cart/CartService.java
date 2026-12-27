@@ -21,12 +21,16 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class CartService {
+
+	private static final Logger log = LoggerFactory.getLogger(CartService.class);
 
 	private final CartRepository cartRepository;
 	private final CartItemRepository cartItemRepository;
@@ -117,7 +121,10 @@ public class CartService {
 			cartItemRepository.save(item);
 		}
 
-		return buildCartView(cart, user);
+		CartView view = buildCartView(cart, user);
+		log.info("Added to cart: userId={}, restaurantId={}, dishId={}, qty={}, subtotal={}",
+				userId, targetRestaurant.getId(), dish.getId(), quantity, view.subtotal());
+		return view;
 	}
 
 	@Transactional
@@ -145,7 +152,10 @@ public class CartService {
 		}
 		cart.setUpdatedAt(Instant.now());
 		cartRepository.save(cart);
-		return buildCartView(cart, user);
+		CartView view = buildCartView(cart, user);
+		log.info("Cart item updated: userId={}, dishId={}, qty={}, subtotal={}",
+				userId, item.getDish().getId(), quantity, view.subtotal());
+		return view;
 	}
 
 	@Transactional
@@ -161,6 +171,7 @@ public class CartService {
 		cart.setRestaurant(null);
 		cart.setUpdatedAt(Instant.now());
 		cartRepository.save(cart);
+		log.info("Cart cleared: userId={}", userId);
 		return buildCartView(cart, user);
 	}
 
@@ -215,6 +226,8 @@ public class CartService {
 				requiresReconfirmation,
 				expiresAt);
 		confirmationRepository.save(confirmation);
+		log.info("Order preview created: userId={}, confirmationId={}, total={}, requiresReconfirmation={}, expiresAt={}",
+				userId, confirmationId, totalAmount, requiresReconfirmation, expiresAt);
 
 		return new OrderPreviewResponse(
 				confirmationId,

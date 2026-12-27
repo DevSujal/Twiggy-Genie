@@ -16,6 +16,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 /**
@@ -24,6 +26,8 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class McpToolExecutor {
+
+	private static final Logger log = LoggerFactory.getLogger(McpToolExecutor.class);
 
 	private final CatalogService catalogService;
 	private final CartService cartService;
@@ -40,8 +44,10 @@ public class McpToolExecutor {
 
 	public ToolExecutionResult execute(UUID userId, String toolName, Map<String, Object> rawArgs) {
 		Map<String, Object> args = rawArgs == null ? Map.of() : rawArgs;
+		long startNs = System.nanoTime();
+		ToolExecutionResult result;
 		try {
-			return switch (toolName) {
+			result = switch (toolName) {
 				case "search_restaurants" -> executeSearchRestaurants(userId, args);
 				case "get_menu" -> executeGetMenu(userId, args);
 				case "add_to_cart" -> executeAddToCart(userId, args);
@@ -53,12 +59,19 @@ public class McpToolExecutor {
 				default -> ToolExecutionResult.error("UNKNOWN_TOOL", "Unknown tool: " + toolName);
 			};
 		} catch (GuardrailViolationException ex) {
-			return ToolExecutionResult.error(ex.getCode(), ex.getMessage());
+			result = ToolExecutionResult.error(ex.getCode(), ex.getMessage());
 		} catch (ResourceNotFoundException ex) {
-			return ToolExecutionResult.error("NOT_FOUND", ex.getMessage());
+			result = ToolExecutionResult.error("NOT_FOUND", ex.getMessage());
 		} catch (IllegalArgumentException ex) {
-			return ToolExecutionResult.error("INVALID_ARGUMENT", ex.getMessage());
+			result = ToolExecutionResult.error("INVALID_ARGUMENT", ex.getMessage());
 		}
+		long durationMs = (System.nanoTime() - startNs) / 1_000_000L;
+		if (result.isError()) {
+			log.warn("Tool {} failed [{}] ({}ms): {}", toolName, result.errorCode(), durationMs, result.errorMessage());
+		} else {
+			log.info("Tool {} succeeded ({}ms, args={})", toolName, durationMs, args.keySet());
+		}
+		return result;
 	}
 
 	private ToolExecutionResult executeSearchRestaurants(UUID userId, Map<String, Object> args) {

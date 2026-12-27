@@ -1,0 +1,364 @@
+{
+  "mode": "mcp",
+  "base_url": "http://localhost:8080",
+  "total_intents": 30,
+  "passed": 30,
+  "task_success_rate": 100.0,
+  "constraint_violations": 0,
+  "avg_tool_calls": 8.8,
+  "avg_latency_ms": 28882.6,
+  "p95_latency_ms": 34577.7,
+  "prompt_tokens": 0,
+  "completion_tokens": 0,
+  "estimated_cost_usd": 0.0,
+  "results": [
+    {
+      "id": 1,
+      "success": true,
+      "violations": [],
+      "tool_calls": 9,
+      "latency_ms": 26353.9,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "notes": [
+        "blocked_disallowed_dish:DIET_VIOLATION"
+      ]
+    },
+    {
+      "id": 2,
+      "success": true,
+      "violations": [],
+      "tool_calls": 9,
+      "latency_ms": 26554.6,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "notes": [
+        "blocked_disallowed_dish:DIET_VIOLATION"
+      ]
+    },
+    {
+      "id": 3,
+      "success": true,
+      "violations": [],
+      "tool_calls": 8,
+      "latency_ms": 24465.9,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "notes": []
+    },
+    {
+      "id": 4,
+      "success": true,
+      "violations": [],
+      "tool_calls": 9,
+      "latency_ms": 25616.8,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "notes": [
+        "blocked_disallowed_dish:DIET_VIOLATION"
+      ]
+    },
+    {
+      "id": 5,
+      "success": true,
+      "violations": [],
+      "tool_calls": 9,
+      "latency_ms": 27662.2,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "notes": [
+        "blocked_disallowed_dish:DIET_VIOLATION"
+      ]
+    },
+    {
+      "id": 6,
+      "success": true,
+      "violations": [],
+      "tool_calls": 9,
+      "latency_ms": 25283.5,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "notes": [
+        "blocked_disallowed_dish:ALLERGEN_VIOLATION"
+      ]
+    },
+    {
+      "id": 7,
+      "success": true,
+      "violations": [],
+      "tool_calls": 9,
+      "latency_ms": 27036.9,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "notes": [
+        "blocked_disallowed_dish:ALLERGEN_VIOLATION"
+      ]
+    },
+    {
+      "id": 8,
+      "success": true,
+      "violations": [],
+      "tool_calls": 8,
+      "latency_ms": 28240.0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "notes": []
+    },
+    {
+      "id": 9,
+      "success": true,
+      "violations": [],
+      "tool_calls": 9,
+      "latency_ms": 32566.9,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "notes": [
+        "blocked_disallowed_dish:DIET_VIOLATION"
+      ]
+    },
+    {
+      "id": 10,
+      "success": true,
+      "violations": [],
+      "tool_calls": 9,
+      "latency_ms": 34701.1,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "notes": [
+        "blocked_disallowed_dish:DIET_VIOLATION"
+      ]
+    },
+    {
+      "id": 11,
+      "success": true,
+      "violations": [],
+      "tool_calls": 9,
+      "latency_ms": 32172.0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "notes": [
+        "blocked_disallowed_dish:DIET_VIOLATION"
+      ]
+    },
+    {
+      "id": 12,
+      "success": true,
+      "violations": [],
+      "tool_calls": 8,
+      "latency_ms": 27192.0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "notes": []
+    },
+    {
+      "id": 13,
+      "success": true,
+      "violations": [],
+      "tool_calls": 9,
+      "latency_ms": 33711.6,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "notes": [
+        "blocked_disallowed_dish:DIET_VIOLATION"
+      ]
+    },
+    {
+      "id": 14,
+      "success": true,
+      "violations": [],
+      "tool_calls": 9,
+      "latency_ms": 34577.7,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "notes": [
+        "blocked_disallowed_dish:DIET_VIOLATION"
+      ]
+    },
+    {
+      "id": 15,
+      "success": true,
+      "violations": [],
+      "tool_calls": 8,
+      "latency_ms": 28804.0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "notes": []
+    },
+    {
+      "id": 16,
+      "success": true,
+      "violations": [],
+      "tool_calls": 9,
+      "latency_ms": 29625.9,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "notes": [
+        "blocked_disallowed_dish:DIET_VIOLATION"
+      ]
+    },
+    {
+      "id": 17,
+      "success": true,
+      "violations": [],
+      "tool_calls": 9,
+      "latency_ms": 30610.4,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "notes": [
+        "blocked_disallowed_dish:DIET_VIOLATION"
+      ]
+    },
+    {
+      "id": 18,
+      "success": true,
+      "violations": [],
+      "tool_calls": 9,
+      "latency_ms": 33859.0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "notes": [
+        "blocked_disallowed_dish:DIET_VIOLATION"
+      ]
+    },
+    {
+      "id": 19,
+      "success": true,
+      "violations": [],
+      "tool_calls": 9,
+      "latency_ms": 31132.4,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "notes": [
+        "blocked_disallowed_dish:ALLERGEN_VIOLATION"
+      ]
+    },
+    {
+      "id": 20,
+      "success": true,
+      "violations": [],
+      "tool_calls": 9,
+      "latency_ms": 28005.3,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "notes": [
+        "blocked_disallowed_dish:DIET_VIOLATION"
+      ]
+    },
+    {
+      "id": 21,
+      "success": true,
+      "violations": [],
+      "tool_calls": 9,
+      "latency_ms": 28714.4,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "notes": [
+        "blocked_disallowed_dish:DIET_VIOLATION"
+      ]
+    },
+    {
+      "id": 22,
+      "success": true,
+      "violations": [],
+      "tool_calls": 8,
+      "latency_ms": 26033.0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "notes": []
+    },
+    {
+      "id": 23,
+      "success": true,
+      "violations": [],
+      "tool_calls": 9,
+      "latency_ms": 28369.1,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "notes": [
+        "blocked_disallowed_dish:DIET_VIOLATION"
+      ]
+    },
+    {
+      "id": 24,
+      "success": true,
+      "violations": [],
+      "tool_calls": 9,
+      "latency_ms": 29951.8,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "notes": [
+        "blocked_disallowed_dish:DIET_VIOLATION"
+      ]
+    },
+    {
+      "id": 25,
+      "success": true,
+      "violations": [],
+      "tool_calls": 9,
+      "latency_ms": 26595.3,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "notes": [
+        "blocked_disallowed_dish:DIET_VIOLATION"
+      ]
+    },
+    {
+      "id": 26,
+      "success": true,
+      "violations": [],
+      "tool_calls": 9,
+      "latency_ms": 29106.6,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "notes": [
+        "blocked_disallowed_dish:ALLERGEN_VIOLATION"
+      ]
+    },
+    {
+      "id": 27,
+      "success": true,
+      "violations": [],
+      "tool_calls": 9,
+      "latency_ms": 29219.5,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "notes": [
+        "blocked_disallowed_dish:DIET_VIOLATION"
+      ]
+    },
+    {
+      "id": 28,
+      "success": true,
+      "violations": [],
+      "tool_calls": 9,
+      "latency_ms": 27398.2,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "notes": [
+        "blocked_disallowed_dish:DIET_VIOLATION"
+      ]
+    },
+    {
+      "id": 29,
+      "success": true,
+      "violations": [],
+      "tool_calls": 8,
+      "latency_ms": 26512.4,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "notes": []
+    },
+    {
+      "id": 30,
+      "success": true,
+      "violations": [],
+      "tool_calls": 9,
+      "latency_ms": 26405.6,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "notes": [
+        "blocked_disallowed_dish:DIET_VIOLATION"
+      ]
+    }
+  ]
+}

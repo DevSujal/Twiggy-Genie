@@ -26,12 +26,16 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class OrderService {
+
+	private static final Logger log = LoggerFactory.getLogger(OrderService.class);
 
 	private static final Set<OrderStatus> CANCELLABLE = Set.of(
 			OrderStatus.PLACED, OrderStatus.ACCEPTED, OrderStatus.PREPARING);
@@ -179,6 +183,8 @@ public class OrderService {
 			cartRepository.save(activeCart);
 		}
 
+		log.info("Order placed: orderId={}, userId={}, restaurantId={}, confirmationId={}, total={}, confirmHighValue={}",
+				order.getId(), userId, restaurant.getId(), confirmation.getId(), order.getTotalAmount(), confirmHighValue);
 		return toOrderView(order, orderItems);
 	}
 
@@ -203,6 +209,7 @@ public class OrderService {
 	public OrderView cancelOrder(UUID userId, String orderId) {
 		OrderEntity order = orderRepository.findByIdAndUserId(orderId.trim(), userId)
 				.orElseThrow(() -> new ResourceNotFoundException("Order not found: " + orderId));
+		OrderStatus previousStatus = order.getStatus();
 		guardrailValidator.assertCanCancel(order);
 
 		Instant now = Instant.now();
@@ -210,6 +217,7 @@ public class OrderService {
 		order.setStatusUpdatedAt(now);
 		order.setCancelledAt(now);
 		orderRepository.save(order);
+		log.info("Order cancelled: orderId={}, userId={}, previousStatus={}", order.getId(), userId, previousStatus);
 
 		List<OrderItemEntity> items = orderItemRepository.findByOrderIdAndUserIdOrderByDishNameAsc(order.getId(), userId);
 		return toOrderView(order, items);

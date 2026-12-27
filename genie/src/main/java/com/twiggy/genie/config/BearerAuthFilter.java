@@ -14,6 +14,9 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -28,6 +31,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 @Component
 public class BearerAuthFilter extends OncePerRequestFilter {
 
+	private static final Logger log = LoggerFactory.getLogger(BearerAuthFilter.class);
 	private static final String BEARER_PREFIX = "Bearer ";
 
 	private final TokenService tokenService;
@@ -85,6 +89,7 @@ public class BearerAuthFilter extends OncePerRequestFilter {
 				user.getId(),
 				user.getEmail(),
 				Boolean.TRUE.equals(user.getIsEvalUser()));
+		MDC.put(RequestLoggingFilter.MDC_USER_ID, user.getId().toString());
 		UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
 				principal, null, List.of());
 		SecurityContextHolder.getContext().setAuthentication(auth);
@@ -93,6 +98,7 @@ public class BearerAuthFilter extends OncePerRequestFilter {
 	}
 
 	private void writeUnauthorized(HttpServletResponse response, String message) throws IOException {
+		log.warn("Rejected bearer auth: {}", message);
 		SecurityContextHolder.clearContext();
 		response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
 		response.setContentType(MediaType.APPLICATION_JSON_VALUE);

@@ -19,6 +19,8 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.stereotype.Component;
 
@@ -29,6 +31,8 @@ import org.springframework.stereotype.Component;
 @Component
 @EnableConfigurationProperties(LlmProperties.class)
 public class OpenAiCompatibleLlmClient implements LlmClient {
+
+	private static final Logger log = LoggerFactory.getLogger(OpenAiCompatibleLlmClient.class);
 
 	private final LlmProperties properties;
 	private final ObjectMapper objectMapper;
@@ -80,10 +84,13 @@ public class OpenAiCompatibleLlmClient implements LlmClient {
 				.POST(HttpRequest.BodyPublishers.ofString(jsonBody, StandardCharsets.UTF_8))
 				.build();
 
+		long startNs = System.nanoTime();
 		HttpResponse<Stream<String>> response;
 		try {
 			response = httpClient.send(request, HttpResponse.BodyHandlers.ofLines());
 		} catch (IOException ex) {
+			long durationMs = (System.nanoTime() - startNs) / 1_000_000L;
+			log.error("LLM request failed ({}ms): provider={}, model={}, err={}", durationMs, cfg.provider(), cfg.model(), ex.getMessage());
 			throw new LlmProviderException("Failed to reach LLM provider '" + cfg.provider() + "': " + ex.getMessage(), ex);
 		} catch (InterruptedException ex) {
 			Thread.currentThread().interrupt();
@@ -94,15 +101,19 @@ public class OpenAiCompatibleLlmClient implements LlmClient {
 		String contentType = response.headers().firstValue("content-type").orElse("").toLowerCase();
 		try (Stream<String> lines = response.body()) {
 			if (status >= 400) {
+				long durationMs = (System.nanoTime() - startNs) / 1_000_000L;
 				String errorText = lines.collect(Collectors.joining("\n"));
 				String truncated = errorText.length() > 400 ? errorText.substring(0, 400) + "..." : errorText;
+				log.error("LLM HTTP {} ({}ms): provider={}, model={}, body={}", status, durationMs, cfg.provider(), cfg.model(), truncated);
 				throw new LlmProviderException("LLM provider '" + cfg.provider() + "' returned HTTP " + status + ": " + truncated);
 			}
-			if (contentType.contains("text/event-stream")) {
-				return parseSseStream(lines, cfg, onToken);
-			}
-			String rawJson = lines.collect(Collectors.joining("\n"));
-			return parseSingleJson(rawJson, cfg, onToken);
+			LlmTurnResult result = contentType.contains("text/event-stream")
+					? parseSseStream(lines, cfg, onToken)
+					: parseSingleJson(lines.collect(Collectors.joining("\n")), cfg, onToken);
+			long durationMs = (System.nanoTime() - startNs) / 1_000_000L;
+			log.info("LLM turn completed ({}ms): provider={}, model={}, toolCalls={}, promptTokens={}, completionTokens={}",
+					durationMs, cfg.provider(), cfg.model(), result.toolCalls().size(), result.promptTokens(), result.completionTokens());
+			return result;
 		}
 	}
 

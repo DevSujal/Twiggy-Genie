@@ -40,11 +40,20 @@ public class HealthController {
 			putOptionalCount(body, "dishes", "SELECT COUNT(*) FROM dishes");
 			return ResponseEntity.ok(body);
 		} catch (DataAccessException ex) {
-			log.warn("Database health check failed: {}", ex.getMostSpecificCause().getMessage());
+			String causeClass = ex.getMostSpecificCause().getClass().getSimpleName();
+			String safeMessage = sanitizeError(ex.getMostSpecificCause().getMessage());
+			log.warn("Database health check failed ({}): {}", causeClass, safeMessage);
 			body.put("status", "DOWN");
 			body.put("database", "DOWN");
 			return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(body);
 		}
+	}
+
+	private static String sanitizeError(String msg) {
+		if (msg == null || msg.isBlank()) {
+			return "unavailable";
+		}
+		return msg.replaceAll("(?i)(jdbc:)?postgres(ql)?://\\S+", "<redacted-db-url>");
 	}
 
 	private void putOptionalCount(Map<String, Object> body, String key, String sql) {

@@ -84,9 +84,12 @@ public class GenieAgentService {
 		memoryStore.append(userId, conversationId, Map.of("role", "user", "content", userMessage));
 
 		int totalToolCalls = 0;
+		long turnStartNs = System.nanoTime();
 		String lastProvider = llmProperties.resolve().provider();
 		String lastModel = llmProperties.resolve().model();
 		int maxIterations = Math.max(1, llmProperties.getMaxToolIterations());
+		log.info("Agent turn started: conversationId={}, provider={}, model={}, confirmed={}",
+				conversationId, lastProvider, lastModel, userExplicitlyConfirmed);
 
 		try {
 			for (int iter = 0; iter < maxIterations; iter++) {
@@ -143,6 +146,9 @@ public class GenieAgentService {
 			log.error("Unexpected error in Genie agent turn for user {}", userId, ex);
 			sink.emit("error", Map.of("message", "Unable to complete chat turn right now."));
 		} finally {
+			long turnMs = (System.nanoTime() - turnStartNs) / 1_000_000L;
+			log.info("Agent turn finished: conversationId={}, toolCalls={}, durationMs={}, provider={}, model={}",
+					conversationId, totalToolCalls, turnMs, lastProvider, lastModel);
 			sink.emit("done", orderedMap(
 					"conversationId", conversationId,
 					"toolCalls", totalToolCalls,
@@ -162,6 +168,7 @@ public class GenieAgentService {
 			boolean userExplicitlyConfirmed) {
 		// Code-level guard: never allow place_order without explicit confirmation in this user turn
 		if ("place_order".equals(toolName) && !userExplicitlyConfirmed) {
+			log.warn("Blocked place_order without explicit user confirmation (userId={})", userId);
 			return ToolExecutionResult.error(
 					"USER_CONFIRMATION_REQUIRED",
 					"Cannot place order without explicit user confirmation (e.g. 'yes' or 'confirm'). Call preview_order, show the summary, and ask the user to confirm.");
