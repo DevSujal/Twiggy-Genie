@@ -43,7 +43,7 @@ public class SecurityConfig {
 						// Permit async completion/error dispatches (required for SseEmitter after initial REQUEST auth)
 						.dispatcherTypeMatchers(DispatcherType.ASYNC, DispatcherType.ERROR).permitAll()
 						.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-						.requestMatchers(HttpMethod.GET, "/api/health").permitAll()
+						.requestMatchers(HttpMethod.GET, "/api/health", "/api/ping").permitAll()
 						.requestMatchers(HttpMethod.POST, "/api/auth/signup", "/api/auth/login", "/api/eval/token").permitAll()
 						.anyRequest().authenticated())
 				.exceptionHandling(ex -> ex

@@ -24,6 +24,12 @@ public class HealthController {
 		this.jdbcTemplate = jdbcTemplate;
 	}
 
+	@GetMapping("/ping")
+	public ResponseEntity<Map<String, Object>> ping() {
+		// Lightweight DB-free liveness endpoint (safe for keep-alive cron without waking Neon)
+		return ResponseEntity.ok(Map.of("ok", true));
+	}
+
 	@GetMapping("/health")
 	public ResponseEntity<Map<String, Object>> health() {
 		Map<String, Object> body = new LinkedHashMap<>();

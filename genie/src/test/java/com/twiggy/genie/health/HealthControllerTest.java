@@ -14,6 +14,16 @@ import org.springframework.jdbc.core.JdbcTemplate;
 class HealthControllerTest {
 
 	@Test
+	void pingReturnsOkWithoutTouchingDatabase() {
+		JdbcTemplate jdbcTemplate = mock(JdbcTemplate.class);
+		ResponseEntity<Map<String, Object>> response = new HealthController(jdbcTemplate).ping();
+
+		assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+		assertThat(response.getBody()).containsEntry("ok", true);
+		org.mockito.Mockito.verifyNoInteractions(jdbcTemplate);
+	}
+
+	@Test
 	void returnsUpWithCountsWhenDatabaseIsReachable() {
 		JdbcTemplate jdbcTemplate = mock(JdbcTemplate.class);
 		when(jdbcTemplate.queryForObject("SELECT 1", Integer.class)).thenReturn(1);
