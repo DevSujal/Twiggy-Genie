@@ -3,10 +3,10 @@
 > India AI Open (Round 2 · AI Engineer Build) — Order food safely in English, Hinglish, or Voice through **any MCP-capable assistant** or **Twiggy's own streaming Genie web app**, with every safety guardrail enforced deterministically in Java code.
 
 ## Live Links
-- **Frontend (Vercel):** `<add-your-vercel-url>`
-- **Backend API (Render/Railway):** `<add-your-backend-url>`
-- **Health Check:** `<add-your-backend-url>/api/health`
-- **Remote MCP Endpoint (Streamable HTTP):** `<add-your-backend-url>/mcp`
+- **Frontend (Vercel):** `https://frontend-murex-eight-78.vercel.app`
+- **Backend API (Render/Railway):** `https://twiggy-genie-03c4.onrender.com`
+- **Health Check:** `https://twiggy-genie-03c4.onrender.com/api/health`
+- **Remote MCP Endpoint (Streamable HTTP):** `https://twiggy-genie-03c4.onrender.com/mcp`
 
 ---
 
@@ -42,7 +42,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for diagrams, data model, and design trad
 Automated tests (and judges) can create an isolated user with any dietary profile and get a bearer token usable across REST, `/mcp`, and `/api/chat`:
 
 ```bash
-curl -X POST https://<your-backend-url>/api/eval/token \
+curl -X POST https://twiggy-genie-03c4.onrender.com/api/eval/token \
   -H "Content-Type: application/json" \
   -d '{
     "diet": "veg",
