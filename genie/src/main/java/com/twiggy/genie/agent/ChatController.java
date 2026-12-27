@@ -3,6 +3,7 @@ package com.twiggy.genie.agent;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.twiggy.genie.agent.ChatDtos.ChatRequest;
 import com.twiggy.genie.auth.AuthenticatedUser;
+import com.twiggy.genie.config.RequestLoggingFilter;
 import jakarta.annotation.PreDestroy;
 import jakarta.validation.Valid;
 import java.io.IOException;
@@ -11,6 +12,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -53,8 +55,14 @@ public class ChatController {
 			@AuthenticationPrincipal AuthenticatedUser currentUser,
 			@Valid @RequestBody ChatRequest request) {
 		SseEmitter emitter = new SseEmitter(SSE_TIMEOUT_MS);
+		String requestId = MDC.get(RequestLoggingFilter.MDC_REQUEST_ID);
+		String userIdStr = currentUser.userId().toString();
 
 		executor.submit(() -> {
+			if (requestId != null) {
+				MDC.put(RequestLoggingFilter.MDC_REQUEST_ID, requestId);
+			}
+			MDC.put(RequestLoggingFilter.MDC_USER_ID, userIdStr);
 			try {
 				agentService.runTurn(
 						currentUser.userId(),
@@ -65,6 +73,9 @@ public class ChatController {
 			} catch (Exception ex) {
 				log.warn("SSE chat stream terminated with error: {}", ex.getMessage());
 				emitter.completeWithError(ex);
+			} finally {
+				MDC.remove(RequestLoggingFilter.MDC_REQUEST_ID);
+				MDC.remove(RequestLoggingFilter.MDC_USER_ID);
 			}
 		});
 

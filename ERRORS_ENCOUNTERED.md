@@ -103,11 +103,55 @@ Fixed `<groupId>com.twiggy</groupId>` and pinned Spring Boot `3.5.15` (Java 17) 
 
 ---
 
-## 5. Secrets Hygiene Reminder
+## 5. Hugging Face Inference Providers `HTTP 402 Payment Required`
+
+### Error
+```text
+LLM provider 'huggingface' returned HTTP 402:
+{"error":"Add a card and verify it with 3D Secure to get $0.10 in monthly..."}
+```
+
+### Root Cause
+Hugging Face's Inference Providers router requires a 3D Secure verified payment card even for the \$0.10/month free credits.
+
+### Fix
+Switched `LLM_PROVIDER` in `genie/.env` to Google AI Studio's free tier (**no code changes** thanks to the provider-agnostic OpenAI-compatible client in `LlmProperties.java` + `OpenAiCompatibleLlmClient.java`):
+```env
+LLM_PROVIDER=gemini
+GEMINI_API_KEY=<key>
+LLM_MODEL=gemini-3.5-flash-lite
+```
+*(Chose `gemini-3.5-flash-lite` over Groq free-tier `openai/gpt-oss-120b` because of much higher token throughput: `250K TPM / 500 RPD / 15 RPM` vs `8K TPM / 100 RPD / 10 RPM`.)*
+
+---
+
+## 6. Gemini 3.x `HTTP 400`: Missing `thought_signature` on Multi-Turn Tool Calls
+
+### Error
+```text
+LLM provider 'gemini' returned HTTP 400:
+"Function call is missing a thought_signature in functionCall parts. This is required for tools to work correctly..."
+```
+
+### Root Cause
+- When calling Gemini 3.x models through Google's OpenAI-compatible endpoint (`/v1beta/openai/chat/completions`), Gemini returns an encrypted `extra_content.google.thought_signature` object on each `delta.tool_calls[i]` item.
+- Our client initially rebuilt assistant `tool_calls` using only standard OpenAI fields (`id`, `type`, `function`), dropping `extra_content`.
+- On the next turn (after executing `search_restaurants`), Gemini rejected the request with `HTTP 400`.
+
+### Fix
+Preserved and round-tripped `extra_content` untouched:
+- `LlmClient.java`: added optional `Map<String, Object> extraContent` on `ToolCall`.
+- `OpenAiCompatibleLlmClient.java`: captured `extra_content` from both streaming SSE deltas and single-JSON responses.
+- `GenieAgentService.java`: echoed `extra_content` back on assistant `tool_calls` when present (automatically omitted for Groq/HF/OpenRouter).
+- Verified with unit test in `OpenAiCompatibleLlmClientTest.java` and live multi-step Postman SSE test (`search_restaurants` → `get_menu` → streamed `token` response → `done`).
+
+---
+
+## 7. Secrets Hygiene Reminder
 - Never commit `.env` or paste real database URLs/passwords into source files, docs, or chats.
 - Keep `genie/.gitignore` ignoring `.env` and `.env.*` (except `!.env.example`), and rotate any credential that is accidentally exposed.
 
 ---
 
 ## 30-Second Interview Summary
-> *"When connecting Spring Boot + Flyway to Neon Postgres, I ran into two layers of issues. First, Neon provides a `postgresql://` URI with `channel_binding=require`, which JDBC doesn't accept directly — so I wrote an `EnvironmentPostProcessor` to parse it into a `jdbc:postgresql://` URL with separate credentials before DataSource/Flyway initialized. Second, startup failed with SQL state `08001` caused by `UnknownHostException`. By comparing system DNS against `8.8.8.8` and verifying TCP `5432` was reachable, I traced it to my active `Wi-Fi` adapter's IPv4 and IPv6 DNS servers returning `RCODE_REFUSED` for `*.neon.tech` (an earlier change had only updated a disconnected TAP VPN adapter). Updating both IPv4 and IPv6 DNS on `Wi-Fi` to `8.8.8.8`/`1.1.1.1` and flushing the cache fixed it cleanly without hardcoding IPs or breaking TLS SNI."*
+> *"When connecting Spring Boot + Flyway to Neon Postgres, I ran into two layers of issues. First, Neon provides a `postgresql://` URI with `channel_binding=require`, which JDBC doesn't accept directly — so I wrote an `EnvironmentPostProcessor` to parse it into a `jdbc:postgresql://` URL with separate credentials before DataSource/Flyway initialized. Second, startup failed with SQL state `08001` caused by `UnknownHostException`. By comparing system DNS against `8.8.8.8` and verifying TCP `5432` was reachable, I traced it to my active `Wi-Fi` adapter's IPv4 and IPv6 DNS servers returning `RCODE_REFUSED` for `*.neon.tech` (an earlier change had only updated a disconnected TAP VPN adapter). Updating both IPv4 and IPv6 DNS on `Wi-Fi` to `8.8.8.8`/`1.1.1.1` and flushing the cache fixed it cleanly without hardcoding IPs or breaking TLS SNI. Later, when integrating Gemini 3.5 Flash-Lite via its OpenAI-compatible endpoint, multi-turn tool calling returned HTTP 400 for a missing `thought_signature` — I fixed it by capturing and round-tripping the provider-specific `extra_content` object on streamed `tool_calls`."*
