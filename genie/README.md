@@ -126,10 +126,15 @@ Outputs console summary + `eval/results.json` covering:
 - Average & P95 latency (ms)
 - Token usage & estimated cost (USD)
 
-| Run Mode | Intents | Task Success | Violations | Avg Tool Calls | Avg Latency | Est. Cost |
+| Run Mode | Intents | Task Success | Violations | Avg Tool Calls | Avg / P95 Latency | Est. Cost |
 | --- | --- | --- | --- | --- | --- | --- |
-| `mcp` (live server) | *run locally to populate* | — | — | — | — | `$0.000000` |
+| `mcp` (live server + Neon) | `30` | `30/30 (100.0%)` | `0` | `8.8` | `28,882.6 ms / 34,577.7 ms` | `$0.000000` |
 | `llm` (`DeepSeek-V4.1-Flash-1214`) | *run locally to populate* | — | — | — | — | *see `eval/results.json`* |
+
+**Highlights from the live `mcp` run (`eval/results.json`):**
+- `30/30` passed with **0 constraint violations** across diet, allergens, prompt-injection sanitization, single-use confirmation IDs, tracking, and cancellation.
+- **24/30** intents actively triggered and verified server-side hard blocks (`20` `DIET_VIOLATION`, `4` `ALLERGEN_VIOLATION`).
+- *Note on latency:* Avg ~28.9s per multi-step intent (~3.2s per MCP tool call) is dominated by India → Neon `us-east-2` network round-trip latency and `CatalogService.searchRestaurants` loading the full 3,000-dish table (`dishRepository.findAll()`). Adding a city-filtered query or short-TTL catalog cache can reduce this dramatically.
 
 ---
 

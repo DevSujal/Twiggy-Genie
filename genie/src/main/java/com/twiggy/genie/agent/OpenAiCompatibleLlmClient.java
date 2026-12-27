@@ -179,6 +179,11 @@ public class OpenAiCompatibleLlmClient implements LlmClient {
 					if (fn.hasNonNull("arguments")) {
 						acc.arguments.append(fn.get("arguments").asText());
 					}
+					if (tc.hasNonNull("extra_content") && tc.get("extra_content").isObject()) {
+						@SuppressWarnings("unchecked")
+						Map<String, Object> extra = objectMapper.convertValue(tc.get("extra_content"), Map.class);
+						acc.extraContent = extra;
+					}
 				}
 			}
 		});
@@ -188,7 +193,8 @@ public class OpenAiCompatibleLlmClient implements LlmClient {
 				.map(acc -> new ToolCall(
 						acc.id != null ? acc.id : "call_" + UUID.randomUUID().toString().substring(0, 8),
 						acc.name.toString().trim(),
-						acc.arguments.isEmpty() ? "{}" : acc.arguments.toString()))
+						acc.arguments.isEmpty() ? "{}" : acc.arguments.toString(),
+						acc.extraContent))
 				.toList();
 
 		return new LlmTurnResult(content.toString(), toolCalls, cfg.provider(), cfg.model(), usage[0], usage[1]);
@@ -212,7 +218,13 @@ public class OpenAiCompatibleLlmClient implements LlmClient {
 					String name = tc.path("function").path("name").asText("");
 					String args = tc.path("function").path("arguments").asText("{}");
 					if (!name.isBlank()) {
-						toolCalls.add(new ToolCall(id, name, args));
+						Map<String, Object> extraContent = null;
+						if (tc.hasNonNull("extra_content") && tc.get("extra_content").isObject()) {
+							@SuppressWarnings("unchecked")
+							Map<String, Object> converted = objectMapper.convertValue(tc.get("extra_content"), Map.class);
+							extraContent = converted;
+						}
+						toolCalls.add(new ToolCall(id, name, args, extraContent));
 					}
 				}
 			}
@@ -238,5 +250,6 @@ public class OpenAiCompatibleLlmClient implements LlmClient {
 		String id;
 		final StringBuilder name = new StringBuilder();
 		final StringBuilder arguments = new StringBuilder();
+		Map<String, Object> extraContent;
 	}
 }

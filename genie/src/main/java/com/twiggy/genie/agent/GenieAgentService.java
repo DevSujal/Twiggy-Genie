@@ -308,12 +308,18 @@ public class GenieAgentService {
 
 	private Map<String, Object> buildAssistantToolCallMessage(LlmTurnResult turn) {
 		List<Map<String, Object>> calls = turn.toolCalls().stream()
-				.map(tc -> orderedMap(
-						"id", tc.id(),
-						"type", "function",
-						"function", orderedMap(
-								"name", tc.name(),
-								"arguments", tc.argumentsJson())))
+				.map(tc -> {
+					Map<String, Object> call = orderedMap(
+							"id", tc.id(),
+							"type", "function",
+							"function", orderedMap(
+									"name", tc.name(),
+									"arguments", tc.argumentsJson()));
+					if (tc.extraContent() != null && !tc.extraContent().isEmpty()) {
+						call.put("extra_content", tc.extraContent());
+					}
+					return call;
+				})
 				.toList();
 		Map<String, Object> msg = new LinkedHashMap<>();
 		msg.put("role", "assistant");

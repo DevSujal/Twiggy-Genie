@@ -11,7 +11,10 @@ public interface LlmClient {
 			List<Map<String, Object>> tools,
 			Consumer<String> onToken);
 
-	record ToolCall(String id, String name, String argumentsJson) {
+	record ToolCall(String id, String name, String argumentsJson, Map<String, Object> extraContent) {
+		public ToolCall(String id, String name, String argumentsJson) {
+			this(id, name, argumentsJson, null);
+		}
 	}
 
 	record LlmTurnResult(

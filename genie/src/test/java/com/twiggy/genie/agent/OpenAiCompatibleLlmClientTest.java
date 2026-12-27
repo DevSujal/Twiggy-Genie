@@ -20,7 +20,7 @@ class OpenAiCompatibleLlmClientTest {
 		Stream<String> sse = Stream.of(
 				"data: {\"choices\":[{\"delta\":{\"content\":\"Checking \"}}]}",
 				"data: {\"choices\":[{\"delta\":{\"content\":\"menu...\"}}]}",
-				"data: {\"choices\":[{\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"call_1\",\"function\":{\"name\":\"get_\",\"arguments\":\"{\\\"restaurantId\\\":\"}}]}}]}",
+				"data: {\"choices\":[{\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"call_1\",\"extra_content\":{\"google\":{\"thought_signature\":\"sig_abc123\"}},\"function\":{\"name\":\"get_\",\"arguments\":\"{\\\"restaurantId\\\":\"}}]}}]}",
 				"data: {\"choices\":[{\"delta\":{\"tool_calls\":[{\"index\":0,\"function\":{\"name\":\"menu\",\"arguments\":\"\\\"R001\\\"}\"}}]}}]}",
 				"data: {\"usage\":{\"prompt_tokens\":120,\"completion_tokens\":35},\"choices\":[]}",
 				"data: [DONE]");
@@ -34,6 +34,8 @@ class OpenAiCompatibleLlmClientTest {
 		assertThat(result.toolCalls().get(0).id()).isEqualTo("call_1");
 		assertThat(result.toolCalls().get(0).name()).isEqualTo("get_menu");
 		assertThat(result.toolCalls().get(0).argumentsJson()).isEqualTo("{\"restaurantId\":\"R001\"}");
+		assertThat(result.toolCalls().get(0).extraContent())
+				.containsEntry("google", java.util.Map.of("thought_signature", "sig_abc123"));
 		assertThat(result.promptTokens()).isEqualTo(120);
 		assertThat(result.completionTokens()).isEqualTo(35);
 	}
