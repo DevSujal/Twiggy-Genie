@@ -147,11 +147,35 @@ Preserved and round-tripped `extra_content` untouched:
 
 ---
 
-## 7. Secrets Hygiene Reminder
+## 7. Frontend `network error` After Complete SSE Reply (`DispatcherType.ASYNC`)
+
+### Symptom
+In the React frontend, a chat message streamed the full tool trace and complete assistant answer cleanly, then immediately showed a red **`network error`** banner at the end of the turn.
+
+### Error (caught via `genie/logs/genie-error.log`)
+```text
+at org.apache.catalina.connector.CoyoteAdapter.asyncDispatch(CoyoteAdapter.java:237)
+Caused by: org.springframework.security.authorization.AuthorizationDeniedException: Access Denied
+at org.springframework.security.web.access.intercept.AuthorizationFilter.doFilter(AuthorizationFilter.java:99)
+Servlet.service() threw exception [Unable to handle the Spring Security Exception because the response is already committed.]
+```
+
+### Root Cause
+- Our initial `POST /api/chat` (`DispatcherType.REQUEST`) passed `BearerAuthFilter`, ran Gemini + MCP tools, streamed all tokens, and called `emitter.complete()`.
+- On `emitter.complete()`, Tomcat performs a **`DispatcherType.ASYNC`** dispatch to finalize the SSE response.
+- In Spring Security 6, `AuthorizationFilter` re-runs on `ASYNC`/`ERROR` dispatches, where `OncePerRequestFilter` (`BearerAuthFilter`) does **not** re-run — so `SecurityContext` was empty, Spring threw `Access Denied` on an already-committed response, and Tomcat severed the stream (reported as `network error` in the browser).
+
+### Fix
+- `SecurityConfig.java`: added `.dispatcherTypeMatchers(DispatcherType.ASYNC, DispatcherType.ERROR).permitAll()` while keeping the initial `DispatcherType.REQUEST` strictly bearer-authenticated.
+- `ChatController.java`: propagated `requestId` and `userId` from SLF4J MDC into the `genie-chat-*` async worker thread (and cleared them in `finally`) so background agent logs remain correlated with the original HTTP request.
+
+---
+
+## 8. Secrets Hygiene Reminder
 - Never commit `.env` or paste real database URLs/passwords into source files, docs, or chats.
 - Keep `genie/.gitignore` ignoring `.env` and `.env.*` (except `!.env.example`), and rotate any credential that is accidentally exposed.
 
 ---
 
 ## 30-Second Interview Summary
-> *"When connecting Spring Boot + Flyway to Neon Postgres, I ran into two layers of issues. First, Neon provides a `postgresql://` URI with `channel_binding=require`, which JDBC doesn't accept directly — so I wrote an `EnvironmentPostProcessor` to parse it into a `jdbc:postgresql://` URL with separate credentials before DataSource/Flyway initialized. Second, startup failed with SQL state `08001` caused by `UnknownHostException`. By comparing system DNS against `8.8.8.8` and verifying TCP `5432` was reachable, I traced it to my active `Wi-Fi` adapter's IPv4 and IPv6 DNS servers returning `RCODE_REFUSED` for `*.neon.tech` (an earlier change had only updated a disconnected TAP VPN adapter). Updating both IPv4 and IPv6 DNS on `Wi-Fi` to `8.8.8.8`/`1.1.1.1` and flushing the cache fixed it cleanly without hardcoding IPs or breaking TLS SNI. Later, when integrating Gemini 3.5 Flash-Lite via its OpenAI-compatible endpoint, multi-turn tool calling returned HTTP 400 for a missing `thought_signature` — I fixed it by capturing and round-tripping the provider-specific `extra_content` object on streamed `tool_calls`."*
+> *"When connecting Spring Boot + Flyway to Neon Postgres, I ran into two layers of issues. First, Neon provides a `postgresql://` URI with `channel_binding=require`, which JDBC doesn't accept directly — so I wrote an `EnvironmentPostProcessor` to parse it into a `jdbc:postgresql://` URL with separate credentials before DataSource/Flyway initialized. Second, startup failed with SQL state `08001` caused by `UnknownHostException`. By comparing system DNS against `8.8.8.8` and verifying TCP `5432` was reachable, I traced it to my active `Wi-Fi` adapter's IPv4 and IPv6 DNS servers returning `RCODE_REFUSED` for `*.neon.tech` (an earlier change had only updated a disconnected TAP VPN adapter). Updating both IPv4 and IPv6 DNS on `Wi-Fi` to `8.8.8.8`/`1.1.1.1` and flushing the cache fixed it cleanly without hardcoding IPs or breaking TLS SNI. When integrating Gemini 3.5 Flash-Lite via its OpenAI-compatible endpoint, multi-turn tool calling returned HTTP 400 for a missing `thought_signature` — I fixed it by capturing and round-tripping `extra_content` on streamed `tool_calls`. Finally, our rolling error logs caught a Spring Security 6 `SseEmitter` bug where `DispatcherType.ASYNC` denied completion after the full SSE reply had already streamed; permitting `ASYNC`/`ERROR` dispatches fixed the trailing browser `network error` cleanly."*
