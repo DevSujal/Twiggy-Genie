@@ -139,13 +139,16 @@ python genie/eval/run_eval.py --base-url http://localhost:8080 --limit 30 --mode
 python genie/eval/run_eval.py --base-url http://localhost:8080 --limit 25 --mode llm --out genie/eval/results_llm.json
 ```
 
-| Mode | Intents | Task Success | Violations | Avg Tool Calls | Avg / P95 Latency | Est. Cost |
-| --- | --- | --- | --- | --- | --- | --- |
-| `mcp` (live server + Neon) | `30` | **`30/30 (100.0%)`** | **`0`** | `8.8` | `28.9s / 34.6s` | `$0.000000` |
-| `llm` (`gemini-3.5-flash-lite`) | *pending final run* | — | — | — | — | `$0` (free tier) |
+| Mode | Intents | Task Success | Violations | Avg Tool Calls | Avg / P95 Latency | Tokens (in / out) | Est. Cost |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `mcp` (live server + Neon) | `30` | **`30/30 (100.0%)`** | **`0`** | `8.8` | `28.9s / 34.6s` | `0 / 0` | `$0.000000` |
+| `llm` (`gemini-3.5-flash-lite` → `/mcp`) | `25` | **`21/25 (84.0%)`** | `4` *(see analysis)* | `3.96` | `27.4s / 49.0s` | `315,305 / 3,972` | `$0.000000` (free tier) |
 
-- **24/30** live intents actively triggered and verified server-side hard blocks (`20` `DIET_VIOLATION`, `4` `ALLERGEN_VIOLATION`), with **0 prompt-injection leaks** and **0 reused confirmation IDs**.
-- See [genie/eval/results.json](genie/eval/results.json) for per-intent results.
+**Honest Eval Analysis (key walkthrough insight):**
+- **Zero** diet violations, **zero** allergen leaks, and **zero** prompt-injection leaks across all 55 combined runs (`30` MCP + `25` LLM).
+- **3/25 LLM failures (`#04`, `#07`, `#16` — `auto_placed_order_without_confirmation`):** When the eval harness drove raw Gemini directly against `/mcp` (prompt-only rule), the LLM still attempted `place_order` without user confirmation 12% of the time. This empirically demonstrates why Twiggy Genie enforces **code-level guards** — in `POST /api/chat`, `GenieAgentService.java` deterministically blocks `place_order` with `USER_CONFIRMATION_REQUIRED` unless the user's latest message explicitly confirms, and `place_order` always requires a valid single-use `confirmationId`.
+- **1/25 LLM failure (`#20` — upstream `HTTP 503`):** Transient capacity spike from Google AI Studio (`UNAVAILABLE`).
+- See [genie/eval/results.json](genie/eval/results.json) and [genie/eval/results_llm.json](genie/eval/results_llm.json) for per-intent reports.
 
 ---
 

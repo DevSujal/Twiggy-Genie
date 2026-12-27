@@ -450,6 +450,7 @@ def main() -> int:
     parser.add_argument("--mode", choices=("mcp", "llm"), default="mcp")
     parser.add_argument("--input-price-per-1m", type=float, default=0.08, help="USD per 1M input tokens")
     parser.add_argument("--output-price-per-1m", type=float, default=0.30, help="USD per 1M output tokens")
+    parser.add_argument("--delay-seconds", type=float, default=0.0, help="Pause between intents (helpful for free-tier RPM limits)")
     parser.add_argument("--out", default=str(Path(__file__).resolve().parent / "results.json"))
     args = parser.parse_args()
 
@@ -464,7 +465,7 @@ def main() -> int:
 
     print(f"Running {len(selected)} intents in mode='{args.mode}' against {base_url} ...")
     results: List[Dict[str, Any]] = []
-    for intent in selected:
+    for idx, intent in enumerate(selected):
         try:
             r = eval_intent_llm(base_url, intent) if args.mode == "llm" else eval_intent_mcp(base_url, intent)
         except Exception as exc:
@@ -472,6 +473,8 @@ def main() -> int:
         results.append(r)
         badge = "PASS" if r["success"] else "FAIL"
         print(f"  [{badge}] Intent #{r['id']:02d} | tools={r['tool_calls']} | {r['latency_ms']}ms | violations={r['violations']}")
+        if args.delay_seconds > 0 and idx < len(selected) - 1:
+            time.sleep(args.delay_seconds)
 
     total = len(results)
     passed = sum(1 for r in results if r["success"])
